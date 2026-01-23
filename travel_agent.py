@@ -158,6 +158,5 @@ if submit_button and destination and dayCount and budget:
                     travel_agent,
                     f"Plan a {dayCount}-day trip to {destination} under ${budget}"
                 )
-        st.write(result)
         st.markdown(result.final_output)
 

@@ -2,13 +2,16 @@ from dotenv import load_dotenv
 import os
 import streamlit as st
 import asyncio
-from agents import Runner, Agent, WebSearchTool, trace, AsyncOpenAI, OpenAIChatCompletionsModel
+from agents import Runner, Agent, WebSearchTool, trace, AsyncOpenAI, OpenAIChatCompletionsModel, function_tool
+from tavily import TavilyClient
 
 # run this script with `streamlit run simple_chat.py`
 
 load_dotenv()
 openRouter_api_key = os.environ.get("OPENROUTER_API_KEY")
 gemini_api_key = os.environ.get("GEMINI_API_KEY")
+tavily_api_key = os.environ.get("TAVILY_API_KEY")
+tavily_client = TavilyClient(api_key=tavily_api_key) if tavily_api_key else None
 
 if not openRouter_api_key:
     raise ValueError("OPENROUTER_API_KEY is not set in the environment variables")
@@ -23,6 +26,22 @@ client = AsyncOpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
 )
 
+
+# ---- Tavily Search Tool (limited usage) ----
+@function_tool
+def search_web(query: str) -> str:
+    """Search the web for current travel information. Use sparingly - only for essential real-time info like current events, recent openings, or travel advisories."""
+    if not tavily_client:
+        return "Web search unavailable - TAVILY_API_KEY not set."
+    try:
+        response = tavily_client.search(query=query, max_results=3)
+        results = []
+        for r in response.get("results", []):
+            results.append(f"- {r.get('title', 'No title')}: {r.get('content', '')[:200]}")
+        return "\n".join(results) if results else "No results found."
+    except Exception as e:
+        return f"Search error: {str(e)}"
+
 planner_agent = Agent(
     name="Planner Agent",
     model=OpenAIChatCompletionsModel(
@@ -34,7 +53,7 @@ planner_agent = Agent(
     Provide assistance to day-to-day itenery queries.
     Explain the main attraction for each day and the purpose of going to each attraction.
     """),
-    tools=[WebSearchTool()]
+    tools=[search_web]
 )
 budget_agent = Agent(
     name="Budget Agent",
@@ -44,7 +63,7 @@ budget_agent = Agent(
     ),
     handoff_description="Budget planning specialist",
     instructions="Provide assistance to budget queries. Provide the cost to each item, such as entry price and estimate travel cost for the day.",
-    tools=[WebSearchTool()]
+    tools=[search_web]
 )
 local_guide_agent = Agent(
     name="Local Guide Agent",
@@ -57,7 +76,7 @@ local_guide_agent = Agent(
     Provide assistance to recommendation queries.
     This should include tips and recommendations to allow foreigners ecperience local cultures.
     """),
-    tools=[WebSearchTool()]
+    tools=[search_web]
 )
 
 travel_agent = Agent(

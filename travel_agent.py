@@ -127,16 +127,18 @@ if reset_button:
 
 if submit_button and destination and dayCount and budget:
 
-    async def get_response():
+    with st.spinner("Baking an exciting plan..."):
         with trace("Travel Agent Run"):
             if special_preferences:
-                result = await Runner.run(travel_agent, f"Plan a {dayCount}-day trip to {destination} under ${budget} with recommendations to: {special_preferences}")
+                result = Runner.run_sync(
+                    travel_agent,
+                    f"Plan a {dayCount}-day trip to {destination} under ${budget} with recommendations to: {special_preferences}"
+                )
             else:
-                result = await Runner.run(travel_agent, f"Plan a {dayCount}-day trip to {destination} under ${budget}")
-            return result.final_output
+                result = Runner.run_sync(
+                    travel_agent,
+                    f"Plan a {dayCount}-day trip to {destination} under ${budget}"
+                )
 
-    with st.spinner("Baking an exciting plan..."):
-        # st.markdown(asyncio.run(get_response()))
-        response = asyncio.get_event_loop().run_until_complete(get_response())
-        st.markdown(response)
+        st.markdown(result.final_output)
 

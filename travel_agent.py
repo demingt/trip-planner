@@ -26,7 +26,7 @@ client = AsyncOpenAI(
 agent = Agent(
     name="Chat Assistant",
     model=OpenAIChatCompletionsModel(
-        model="google/gemini-2.5-flash-lite",
+        model="gemini-2.5-flash-lite",
         openai_client=client
     ),
     instructions="You are a helpful and friendly assistant. Respond concisely to user queries. Use the tavily_search tool to search the internet for current information when needed.",
@@ -36,7 +36,7 @@ agent = Agent(
 planner_agent = Agent(
     name="Planner Agent",
     model=OpenAIChatCompletionsModel(
-        model="google/gemini-2.5-flash-lite",
+        model="gemini-2.5-flash-lite",
         openai_client=client
     ),
     handoff_description="Tour planning specialist",
@@ -49,7 +49,7 @@ planner_agent = Agent(
 budget_agent = Agent(
     name="Budget Agent",
     model=OpenAIChatCompletionsModel(
-        model="google/gemini-2.5-flash-lite",
+        model="gemini-2.5-flash-lite",
         openai_client=client
     ),
     handoff_description="Budget planning specialist",
@@ -59,7 +59,7 @@ budget_agent = Agent(
 local_guide_agent = Agent(
     name="Local Guide Agent",
     model=OpenAIChatCompletionsModel(
-        model="google/gemini-2.5-flash-lite",
+        model="gemini-2.5-flash-lite",
         openai_client=client
     ),
     handoff_description="Local guide planning specialist",
@@ -73,7 +73,7 @@ local_guide_agent = Agent(
 travel_agent = Agent(
     name="Travel Agent",
     model=OpenAIChatCompletionsModel(
-        model="google/gemini-2.5-flash-lite",
+        model="gemini-2.5-flash-lite",
         openai_client=client
     ),
     instructions=("""

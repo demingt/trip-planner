@@ -19,7 +19,7 @@ st.title("Travel Planner ✈️")
 st.write("Plan your perfect trip with our AI-powered travel agent! Provide your destination, number of days, budget, and any special preferences, and let our travel agent create a customized itinerary for you.")
 
 client = AsyncOpenAI(
-    api_key=openRouter_api_key,
+    api_key=gemini_api_key,
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
 )
 

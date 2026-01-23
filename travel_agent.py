@@ -74,8 +74,8 @@ travel_agent = Agent(
      2. If a budget or amount is given, use the budget_agent.
      3. If recommendations are required, use the local_guide_agent.
 
-    After using the tools, you MUST produce a final consolidated response
-    directly to the user. Do NOT stop at tool calls.
+    After using the tools, You MUST always respond to the user with a final message.
+    Never end the conversation with tool calls.
 
     The final response must include:
     1. Each day's attractions, accommodations, and costs
@@ -139,6 +139,6 @@ if submit_button and destination and dayCount and budget:
                     travel_agent,
                     f"Plan a {dayCount}-day trip to {destination} under ${budget}"
                 )
-
+        st.write(result)
         st.markdown(result.final_output)
 

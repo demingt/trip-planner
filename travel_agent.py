@@ -2,29 +2,40 @@ from dotenv import load_dotenv
 import os
 import streamlit as st
 import asyncio
-from agents import Runner, Agent, WebSearchTool, trace
+from agents import Runner, Agent, WebSearchTool, trace, AsyncOpenAI, OpenAIChatCompletionsModel
 
 # run this script with `streamlit run simple_chat.py`
 
 load_dotenv()
-api_key = os.environ.get("OPENAI_API_KEY")
+api_key = os.environ.get("OPENROUTER_API_KEY")
 
 if not api_key:
-    raise ValueError("OPENAI_API_KEY is not set in the environment variables")
+    raise ValueError("OPENROUTER_API_KEY is not set in the environment variables")
 
 st.title("Travel Planner ✈️")
 st.write("Plan your perfect trip with our AI-powered travel agent! Provide your destination, number of days, budget, and any special preferences, and let our travel agent create a customized itinerary for you.")
 
+client = AsyncOpenAI(
+    api_key=api_key,
+    base_url="https://openrouter.ai/api/v1"
+)
+
 agent = Agent(
     name="Chat Assistant",
-    model="gpt-4.1-mini",
+    model=OpenAIChatCompletionsModel(
+        model="google/gemini-2.5-flash-lite",
+        openai_client=client
+    ),
     instructions="You are a helpful and friendly assistant. Respond concisely to user queries. Use the tavily_search tool to search the internet for current information when needed.",
     tools=[WebSearchTool()],
 )
 
 planner_agent = Agent(
     name="Planner Agent",
-    model="gpt-4.1-mini",
+    model=OpenAIChatCompletionsModel(
+        model="google/gemini-2.5-flash-lite",
+        openai_client=client
+    ),
     handoff_description="Tour planning specialist",
     instructions=("""
     Provide assistance to day-to-day itenery queries.
@@ -34,14 +45,20 @@ planner_agent = Agent(
 )
 budget_agent = Agent(
     name="Budget Agent",
-    model="gpt-4.1-mini",
+    model=OpenAIChatCompletionsModel(
+        model="google/gemini-2.5-flash-lite",
+        openai_client=client
+    ),
     handoff_description="Budget planning specialist",
     instructions="Provide assistance to budget queries. Provide the cost to each item, such as entry price and estimate travel cost for the day.",
     tools=[WebSearchTool()]
 )
 local_guide_agent = Agent(
     name="Local Guide Agent",
-    model="gpt-4.1-mini",
+    model=OpenAIChatCompletionsModel(
+        model="google/gemini-2.5-flash-lite",
+        openai_client=client
+    ),
     handoff_description="Local guide planning specialist",
     instructions=("""
     Provide assistance to recommendation queries.
@@ -52,7 +69,10 @@ local_guide_agent = Agent(
 
 travel_agent = Agent(
     name="Travel Agent",
-    model="gpt-4.1-mini",
+    model=OpenAIChatCompletionsModel(
+        model="google/gemini-2.5-flash-lite",
+        openai_client=client
+    ),
     instructions=("""
     Provide assistance to travel itenery queries.
     Do this in sequence:

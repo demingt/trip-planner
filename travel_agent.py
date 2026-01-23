@@ -23,16 +23,6 @@ client = AsyncOpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
 )
 
-agent = Agent(
-    name="Chat Assistant",
-    model=OpenAIChatCompletionsModel(
-        model="gemini-2.5-flash-lite",
-        openai_client=client
-    ),
-    instructions="You are a helpful and friendly assistant. Respond concisely to user queries. Use the tavily_search tool to search the internet for current information when needed.",
-    tools=[WebSearchTool()],
-)
-
 planner_agent = Agent(
     name="Planner Agent",
     model=OpenAIChatCompletionsModel(
@@ -78,32 +68,37 @@ travel_agent = Agent(
     ),
     instructions=("""
     Provide assistance to travel itenery queries.
+
     Do this in sequence:
      1. Use the planner_agent to come up with day to day itenery.
-     2. If a budget or amount is given, use the budget_agent to state the rough cost associated to each activity.
-     3. If recommendations are required, use the local_guide_agent to come up with tips or food recommendations near each attraction.
+     2. If a budget or amount is given, use the budget_agent.
+     3. If recommendations are required, use the local_guide_agent.
+
+    After using the tools, you MUST produce a final consolidated response
+    directly to the user. Do NOT stop at tool calls.
+
     The final response must include:
-    1. Each day's attractions, suggested accommodations, and cost associated to each activity. If the attraction is free, do include the cost as '$0'.
-    2. Breakdown of cost for the day
-    3. Food recommendation for all meals for the day
-    Include the overall cost estimate for the trip at the end.
-    Provide an informative answer such that there is no need for further questions.
+    1. Each day's attractions, accommodations, and costs
+    2. Daily cost breakdown
+    3. Food recommendations
+    4. Overall trip cost
     """),
     tools=[
-        planner_agent.as_tool(
-            tool_name="planner_agent",
-            tool_description=planner_agent.handoff_description,
-        ),
-        budget_agent.as_tool(
-            tool_name="budget_agent",
-            tool_description=budget_agent.handoff_description,
-        ),
-        local_guide_agent.as_tool(
-            tool_name="local_guide_agent",
-            tool_description=local_guide_agent.handoff_description,
-        ),
-    ],
+    planner_agent.as_tool(
+        tool_name="planner_agent",
+        tool_description=planner_agent.handoff_description,
+    ),
+    budget_agent.as_tool(
+        tool_name="budget_agent",
+        tool_description=budget_agent.handoff_description,
+    ),
+    local_guide_agent.as_tool(
+        tool_name="local_guide_agent",
+        tool_description=local_guide_agent.handoff_description,
+    ),
+    ]
 )
+
 
 if "reset_pressed" in st.session_state and st.session_state.reset_pressed:
     st.session_state.destination = ""
@@ -141,4 +136,7 @@ if submit_button and destination and dayCount and budget:
             return result.final_output
 
     with st.spinner("Baking an exciting plan..."):
-        st.markdown(asyncio.run(get_response()))
+        # st.markdown(asyncio.run(get_response()))
+        response = asyncio.get_event_loop().run_until_complete(get_response())
+        st.markdown(response)
+

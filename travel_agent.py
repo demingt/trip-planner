@@ -7,17 +7,20 @@ from agents import Runner, Agent, WebSearchTool, trace, AsyncOpenAI, OpenAIChatC
 # run this script with `streamlit run simple_chat.py`
 
 load_dotenv()
-api_key = os.environ.get("OPENROUTER_API_KEY")
+openRouter_api_key = os.environ.get("OPENROUTER_API_KEY")
+gemini_api_key = os.environ.get("GEMINI_API_KEY")
 
-if not api_key:
+if not openRouter_api_key:
     raise ValueError("OPENROUTER_API_KEY is not set in the environment variables")
+if not gemini_api_key:
+    raise ValueError("GEMINI_API_KEY is not set in the environment variables")
 
 st.title("Travel Planner ✈️")
 st.write("Plan your perfect trip with our AI-powered travel agent! Provide your destination, number of days, budget, and any special preferences, and let our travel agent create a customized itinerary for you.")
 
 client = AsyncOpenAI(
-    api_key=api_key,
-    base_url="https://openrouter.ai/api/v1"
+    api_key=openRouter_api_key,
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
 )
 
 agent = Agent(

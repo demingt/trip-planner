@@ -96,6 +96,8 @@ travel_agent = Agent(
     After using the tools, You MUST always respond to the user with a final message.
     Never end the conversation with tool calls.
 
+    If additional information is needed, do not request it from the user - make reasonable assumptions.
+
     The final response must include:
     1. Each day's attractions, accommodations, and costs
     2. Daily cost breakdown
